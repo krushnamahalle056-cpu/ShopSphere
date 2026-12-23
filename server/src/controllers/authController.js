@@ -35,3 +35,26 @@ export const logout = (req, res) => {
 export const getMe = (req, res) => {
   res.status(200).json({ success: true, data: { user: req.user } });
 };
+
+export const forgotPassword = asyncHandler(async (req, res) => {
+  await authService.forgotPassword(req.body.email);
+
+  // Same reply whether or not the email exists
+  res.status(200).json({
+    success: true,
+    message: "If an account with that email exists, a reset link has been sent",
+  });
+});
+
+export const resetPassword = asyncHandler(async (req, res) => {
+  const { user, token } = await authService.resetPassword(
+    req.params.token,
+    req.body.password,
+  );
+
+  res.status(200).json({
+    success: true,
+    message: "Password reset successful",
+    data: { user, token },
+  });
+});

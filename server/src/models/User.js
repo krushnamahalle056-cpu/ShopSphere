@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
+import crypto from "node:crypto";
 
 const addressSchema = new mongoose.Schema({
   fullName: { type: String, required: true, trim: true },
@@ -69,6 +70,18 @@ userSchema.methods.comparePassword = function (candidatePassword) {
 userSchema.methods.changedPasswordAfter = function (tokenIssuedAt) {
   if (!this.passwordChangedAt) return false;
   return Math.floor(this.passwordChangedAt.getTime() / 1000) > tokenIssuedAt;
+};
+
+// Creates a reset token. The plain token is returned (sent to the user),
+// only its hash is stored in the database.
+userSchema.methods.createPasswordResetToken = function () {
+  const resetToken = crypto.randomBytes(32).toString("hex");
+  this.passwordResetToken = crypto
+    .createHash("sha256")
+    .update(resetToken)
+    .digest("hex");
+  this.passwordResetExpires = new Date(Date.now() + 15 * 60 * 1000); // 15 minutes
+  return resetToken;
 };
 
 // Remove sensitive fields whenever a user is sent as JSON
