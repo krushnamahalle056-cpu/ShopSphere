@@ -1,13 +1,42 @@
 import ApiError from "../utils/ApiError.js";
 
-// Runs when no route matches the request
 export const notFound = (req, res, next) => {
   next(new ApiError(404, `Route not found: ${req.method} ${req.originalUrl}`));
 };
 
-// Runs whenever any code calls next(error) or throws
+// Converts errors from libraries into clean ApiErrors
+const normalizeError = (err) => {
+  if (err instanceof ApiError) return err;
+
+  if (err.name === "ValidationError") {
+    const errors = Object.values(err.errors).map((e) => ({
+      field: e.path,
+      message: e.message,
+    }));
+    return new ApiError(400, "Validation failed", errors);
+  }
+  if (err.name === "CastError") {
+    return new ApiError(400, `Invalid ${err.path}: ${err.value}`);
+  }
+  if (err.code === 11000) {
+    const field = Object.keys(err.keyValue || {})[0] || "field";
+    return new ApiError(409, `${field} already exists`);
+  }
+  if (err.name === "JsonWebTokenError") {
+    return new ApiError(401, "Invalid token. Please log in again.");
+  }
+  if (err.name === "TokenExpiredError") {
+    return new ApiError(401, "Your session has expired. Please log in again.");
+  }
+  if (err.type === "entity.parse.failed") {
+    return new ApiError(400, "Invalid JSON in request body");
+  }
+  return err;
+};
+
 export const errorHandler = (err, req, res, next) => {
-  const statusCode = err.statusCode || 500;
+  const error = normalizeError(err);
+  const statusCode = error.statusCode || 500;
   const isProduction = process.env.NODE_ENV === "production";
 
   if (statusCode === 500) {
@@ -17,7 +46,10 @@ export const errorHandler = (err, req, res, next) => {
   res.status(statusCode).json({
     success: false,
     message:
-      statusCode === 500 && isProduction ? "Something went wrong" : err.message,
+      statusCode === 500 && isProduction
+        ? "Something went wrong"
+        : error.message,
+    ...(error.errors && { errors: error.errors }),
     ...(!isProduction && { stack: err.stack }),
   });
 };
