@@ -31,6 +31,15 @@ const normalizeError = (err) => {
   if (err.type === "entity.parse.failed") {
     return new ApiError(400, "Invalid JSON in request body");
   }
+  if (err.name === "MulterError") {
+    const messages = {
+      LIMIT_FILE_SIZE: "Each image must be 5 MB or smaller",
+      LIMIT_FILE_COUNT: "You can upload at most 5 images at a time",
+      LIMIT_UNEXPECTED_FILE:
+        "Use the field name 'images' and upload at most 5 files",
+    };
+    return new ApiError(400, messages[err.code] || err.message);
+  }
   return err;
 };
 

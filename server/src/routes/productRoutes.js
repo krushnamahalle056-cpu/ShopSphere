@@ -6,9 +6,15 @@ import {
   updateProduct,
   deleteProduct,
 } from "../controllers/productController.js";
+import {
+  uploadImages,
+  deleteImage,
+} from "../controllers/productImageController.js";
 import { protect, authorize } from "../middleware/auth.js";
+import { productImagesUpload } from "../middleware/upload.js";
 import validate from "../middleware/validate.js";
 import { idParamRule } from "../validators/commonValidators.js";
+import { deleteImageRules } from "../validators/imageValidators.js";
 import {
   createProductRules,
   updateProductRules,
@@ -46,6 +52,26 @@ router.delete(
   idParamRule,
   validate,
   deleteProduct,
+);
+
+// Admin only: product images. Login and role are checked BEFORE the file is read.
+router.post(
+  "/:id/images",
+  protect,
+  authorize("admin"),
+  idParamRule,
+  validate,
+  productImagesUpload,
+  uploadImages,
+);
+router.delete(
+  "/:id/images",
+  protect,
+  authorize("admin"),
+  idParamRule,
+  deleteImageRules,
+  validate,
+  deleteImage,
 );
 
 export default router;
