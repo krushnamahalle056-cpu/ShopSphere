@@ -1,5 +1,5 @@
 import axios from "axios";
-import { getToken } from "../utils/tokenStorage.js";
+import { getToken, removeToken } from "../utils/tokenStorage.js";
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || "http://localhost:5000/api/v1",
@@ -13,10 +13,18 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
-// Turn every failure into one simple Error with a readable message
 api.interceptors.response.use(
   (response) => response,
   (error) => {
+    const status = error.response?.status;
+    const url = error.config?.url || "";
+
+    // The token expired or is invalid while using the app: clear it and tell the app
+    if (status === 401 && getToken() && !url.startsWith("/auth/")) {
+      removeToken();
+      window.dispatchEvent(new Event("auth:logout"));
+    }
+
     const message =
       error.response?.data?.message ||
       (error.request
@@ -24,7 +32,7 @@ api.interceptors.response.use(
         : error.message);
 
     const apiError = new Error(message);
-    apiError.status = error.response?.status;
+    apiError.status = status;
     apiError.errors = error.response?.data?.errors; // field-level messages
     return Promise.reject(apiError);
   },
