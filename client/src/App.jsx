@@ -3,6 +3,8 @@ import CustomerLayout from "./layouts/CustomerLayout.jsx";
 import GuestRoute from "./components/auth/GuestRoute.jsx";
 import ProtectedRoute from "./components/auth/ProtectedRoute.jsx";
 import HomePage from "./pages/HomePage.jsx";
+import ProductsPage from "./pages/ProductsPage.jsx";
+import ProductDetailsPage from "./pages/ProductDetailsPage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 import RegisterPage from "./pages/RegisterPage.jsx";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage.jsx";
@@ -14,6 +16,8 @@ const App = () => (
   <Routes>
     <Route element={<CustomerLayout />}>
       <Route index element={<HomePage />} />
+      <Route path="products" element={<ProductsPage />} />
+      <Route path="products/:slug" element={<ProductDetailsPage />} />
 
       {/* Only for logged-out users */}
       <Route element={<GuestRoute />}>

@@ -2,6 +2,7 @@ import { Link, NavLink, useNavigate } from "react-router-dom";
 import { ShoppingBag, User } from "lucide-react";
 import useAuth from "../../hooks/useAuth.js";
 import Button from "../ui/Button.jsx";
+import SearchBar from "./SearchBar.jsx";
 
 const linkClass = ({ isActive }) =>
   `text-sm font-medium transition-colors hover:text-brand-600 ${
@@ -20,24 +21,27 @@ const Navbar = () => {
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/90 backdrop-blur">
       <nav
-        className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8"
+        className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8"
         aria-label="Main"
       >
         <Link
           to="/"
-          className="flex items-center gap-2 text-xl font-bold text-brand-700"
+          className="flex shrink-0 items-center gap-2 text-xl font-bold text-brand-700"
         >
           <ShoppingBag className="h-6 w-6" aria-hidden="true" />
           ShopSphere
         </Link>
 
+        {/* Search is on this row for wide screens, and on its own row for phones */}
+        <SearchBar className="hidden max-w-md flex-1 md:block" />
+
         <div className="flex items-center gap-3 sm:gap-6">
           <NavLink
-            to="/"
+            to="/products"
             end
             className={(state) => `${linkClass(state)} hidden sm:inline`}
           >
-            Home
+            Products
           </NavLink>
 
           {/* Nothing is shown until we know if the user is logged in (no flicker) */}
@@ -69,6 +73,13 @@ const Navbar = () => {
             ))}
         </div>
       </nav>
+
+      <div className="flex items-center gap-4 border-t border-slate-100 px-4 py-2 md:hidden">
+        <SearchBar className="flex-1" />
+        <NavLink to="/products" end className={linkClass}>
+          Browse
+        </NavLink>
+      </div>
     </header>
   );
 };

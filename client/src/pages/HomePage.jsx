@@ -1,19 +1,32 @@
-import { PackageSearch } from "lucide-react";
-import useFetch from "../hooks/useFetch.js";
-import { getProducts } from "../services/productService.js";
-import ProductCard from "../components/ui/ProductCard.jsx";
-import ProductCardSkeleton from "../components/ui/ProductCardSkeleton.jsx";
-import ErrorState from "../components/ui/ErrorState.jsx";
-import EmptyState from "../components/ui/EmptyState.jsx";
+import { Link } from "react-router-dom";
+import { ArrowRight } from "lucide-react";
+import useDocumentTitle from "../hooks/useDocumentTitle.js";
+import CategoryTiles from "../components/product/CategoryTiles.jsx";
+import ProductSection from "../components/product/ProductSection.jsx";
 
-const gridClass =
-  "grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 lg:grid-cols-4";
+const PromoCard = ({ to, eyebrow, title, cta, gradient }) => (
+  <Link
+    to={to}
+    className={`group flex flex-col justify-between rounded-2xl bg-gradient-to-br p-8 text-white ${gradient}`}
+  >
+    <div>
+      <p className="text-xs font-semibold uppercase tracking-widest opacity-80">
+        {eyebrow}
+      </p>
+      <h3 className="mt-2 max-w-xs text-2xl font-bold leading-snug">{title}</h3>
+    </div>
+    <span className="mt-8 inline-flex items-center gap-2 text-sm font-semibold">
+      {cta}
+      <ArrowRight
+        className="h-4 w-4 transition-transform group-hover:translate-x-1"
+        aria-hidden="true"
+      />
+    </span>
+  </Link>
+);
 
 const HomePage = () => {
-  const { data, loading, error, reload } = useFetch(() =>
-    getProducts({ featured: true, limit: 8 }),
-  );
-  const products = data?.data?.products ?? [];
+  useDocumentTitle();
 
   return (
     <>
@@ -29,52 +42,63 @@ const HomePage = () => {
             Electronics, fashion, home essentials, books and fitness gear at
             honest prices.
           </p>
-          <a
-            href="#featured"
-            className="mt-8 inline-flex rounded-lg bg-white px-6 py-3 font-semibold text-brand-700 transition-colors hover:bg-brand-50"
+          <Link
+            to="/products"
+            className="mt-8 inline-flex items-center gap-2 rounded-lg bg-white px-6 py-3 font-semibold text-brand-700 transition-colors hover:bg-brand-50"
           >
-            Explore featured products
-          </a>
+            Shop all products
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
         </div>
       </section>
+
+      <CategoryTiles />
+
+      <ProductSection
+        id="featured"
+        title="Featured products"
+        subtitle="Hand-picked favourites"
+        params={{ featured: true, limit: 8 }}
+        viewAllTo="/products?featured=true"
+      />
 
       <section
-        id="featured"
-        className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8"
-        aria-labelledby="featured-heading"
+        className="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8"
+        aria-label="Promotions"
       >
-        <h2 id="featured-heading" className="text-2xl font-bold">
-          Featured products
-        </h2>
-
-        <div className="mt-6" aria-busy={loading}>
-          {loading && (
-            <div className={gridClass}>
-              {Array.from({ length: 8 }, (_, i) => (
-                <ProductCardSkeleton key={i} />
-              ))}
-            </div>
-          )}
-
-          {error && <ErrorState message={error} onRetry={reload} />}
-
-          {!loading && !error && products.length === 0 && (
-            <EmptyState
-              icon={PackageSearch}
-              title="No featured products yet"
-              message="Check back soon. New products are added regularly."
-            />
-          )}
-
-          {!loading && !error && products.length > 0 && (
-            <div className={gridClass}>
-              {products.map((product) => (
-                <ProductCard key={product._id} product={product} />
-              ))}
-            </div>
-          )}
+        <div className="grid gap-4 md:grid-cols-2">
+          <PromoCard
+            to="/products?category=electronics"
+            eyebrow="Tech corner"
+            title="Upgrade your everyday tech"
+            cta="Shop electronics"
+            gradient="from-slate-900 to-slate-600"
+          />
+          <PromoCard
+            to="/products?category=fashion"
+            eyebrow="Style edit"
+            title="Fresh looks for every day"
+            cta="Shop fashion"
+            gradient="from-amber-500 to-orange-600"
+          />
         </div>
       </section>
+
+      <ProductSection
+        id="best-sellers"
+        title="Best sellers"
+        subtitle="What other shoppers buy the most"
+        params={{ sort: "popular", limit: 4 }}
+        viewAllTo="/products?sort=popular"
+      />
+
+      <ProductSection
+        id="trending"
+        title="Trending now"
+        subtitle="Top rated by our customers"
+        params={{ sort: "rating", limit: 4 }}
+        viewAllTo="/products?sort=rating"
+      />
     </>
   );
 };
