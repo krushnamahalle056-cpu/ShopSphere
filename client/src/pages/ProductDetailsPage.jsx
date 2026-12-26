@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ChevronRight, PackageSearch } from "lucide-react";
 import useFetch from "../hooks/useFetch.js";
@@ -8,6 +9,7 @@ import Rating from "../components/ui/Rating.jsx";
 import ErrorState from "../components/ui/ErrorState.jsx";
 import EmptyState from "../components/ui/EmptyState.jsx";
 import ProductGallery from "../components/product/ProductGallery.jsx";
+import ReviewsSection from "../components/product/ReviewsSection.jsx";
 
 const DetailsSkeleton = () => (
   <div
@@ -46,6 +48,12 @@ const ProductDetailsPage = () => {
     [slug],
   );
   const product = data?.data?.product;
+
+  // Set after someone posts, edits or deletes a review, so the rating on top updates at once
+  const [ratingSummary, setRatingSummary] = useState(null);
+  useEffect(() => {
+    setRatingSummary(null);
+  }, [slug]);
 
   useDocumentTitle(product?.name);
 
@@ -95,6 +103,9 @@ const ProductDetailsPage = () => {
     category,
   } = product;
 
+  const shownRating = ratingSummary?.avgRating ?? avgRating;
+  const shownCount = ratingSummary?.numReviews ?? numReviews;
+
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       <nav aria-label="Breadcrumb" className="mb-6 text-sm text-slate-500">
@@ -135,8 +146,14 @@ const ProductDetailsPage = () => {
           )}
           <h1 className="mt-1 text-3xl font-bold leading-tight">{name}</h1>
 
-          <div className="mt-3">
-            <Rating value={avgRating} count={numReviews} />
+          <div className="mt-3 flex items-center gap-3">
+            <Rating value={shownRating} count={shownCount} />
+            <a
+              href="#reviews"
+              className="text-xs font-medium text-brand-600 hover:underline"
+            >
+              See reviews
+            </a>
           </div>
 
           <div className="mt-5 flex flex-wrap items-baseline gap-3">
@@ -190,6 +207,14 @@ const ProductDetailsPage = () => {
             </div>
           </dl>
         </div>
+      </div>
+
+      <div className="mt-14 border-t border-slate-200 pt-10">
+        <ReviewsSection
+          key={product._id}
+          productId={product._id}
+          onRatingChange={setRatingSummary}
+        />
       </div>
     </div>
   );
