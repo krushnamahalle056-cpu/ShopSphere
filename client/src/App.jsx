@@ -9,6 +9,8 @@ import LoginPage from "./pages/LoginPage.jsx";
 import RegisterPage from "./pages/RegisterPage.jsx";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage.jsx";
 import ResetPasswordPage from "./pages/ResetPasswordPage.jsx";
+import CartPage from "./pages/CartPage.jsx";
+import WishlistPage from "./pages/WishlistPage.jsx";
 import AccountPage from "./pages/AccountPage.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
 
@@ -29,6 +31,8 @@ const App = () => (
 
       {/* Only for logged-in users */}
       <Route element={<ProtectedRoute />}>
+        <Route path="cart" element={<CartPage />} />
+        <Route path="wishlist" element={<WishlistPage />} />
         <Route path="account" element={<AccountPage />} />
       </Route>
 

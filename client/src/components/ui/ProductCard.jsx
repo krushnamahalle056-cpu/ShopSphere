@@ -1,9 +1,12 @@
 import { Link } from "react-router-dom";
 import Rating from "./Rating.jsx";
+import WishlistButton from "./WishlistButton.jsx";
+import AddToCartButton from "./AddToCartButton.jsx";
 import formatPrice from "../../utils/formatPrice.js";
 
 const ProductCard = ({ product }) => {
   const {
+    _id,
     slug,
     name,
     brand,
@@ -19,35 +22,38 @@ const ProductCard = ({ product }) => {
 
   return (
     <article className="group flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white transition-shadow hover:shadow-lg">
-      <Link
-        to={`/products/${slug}`}
-        className="relative block aspect-square overflow-hidden bg-slate-100"
-        tabIndex={-1}
-        aria-hidden="true"
-      >
-        {image ? (
-          <img
-            src={image}
-            alt=""
-            loading="lazy"
-            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-          />
-        ) : (
-          <div className="flex h-full items-center justify-center text-sm text-slate-400">
-            No image
-          </div>
-        )}
-        {discountPercentage > 0 && (
-          <span className="absolute left-3 top-3 rounded-full bg-amber-500 px-2.5 py-1 text-xs font-bold text-white">
-            {discountPercentage}% OFF
-          </span>
-        )}
-        {!inStock && (
-          <span className="absolute right-3 top-3 rounded-full bg-slate-900/80 px-2.5 py-1 text-xs font-semibold text-white">
-            Out of stock
-          </span>
-        )}
-      </Link>
+      <div className="relative">
+        <Link
+          to={`/products/${slug}`}
+          className="relative block aspect-square overflow-hidden bg-slate-100"
+          tabIndex={-1}
+          aria-hidden="true"
+        >
+          {image ? (
+            <img
+              src={image}
+              alt=""
+              loading="lazy"
+              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+            />
+          ) : (
+            <div className="flex h-full items-center justify-center text-sm text-slate-400">
+              No image
+            </div>
+          )}
+          {discountPercentage > 0 && (
+            <span className="absolute left-3 top-3 rounded-full bg-amber-500 px-2.5 py-1 text-xs font-bold text-white">
+              {discountPercentage}% OFF
+            </span>
+          )}
+          {!inStock && (
+            <span className="absolute bottom-3 left-3 rounded-full bg-slate-900/80 px-2.5 py-1 text-xs font-semibold text-white">
+              Out of stock
+            </span>
+          )}
+        </Link>
+        <WishlistButton productId={_id} className="absolute right-3 top-3" />
+      </div>
 
       <div className="flex flex-1 flex-col gap-2 p-4">
         {brand && (
@@ -71,6 +77,12 @@ const ProductCard = ({ product }) => {
             </span>
           )}
         </div>
+        <AddToCartButton
+          productId={_id}
+          inStock={inStock}
+          size="sm"
+          className="mt-2 w-full"
+        />
       </div>
     </article>
   );

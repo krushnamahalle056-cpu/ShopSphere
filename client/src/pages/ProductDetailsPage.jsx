@@ -10,6 +10,7 @@ import ErrorState from "../components/ui/ErrorState.jsx";
 import EmptyState from "../components/ui/EmptyState.jsx";
 import ProductGallery from "../components/product/ProductGallery.jsx";
 import ReviewsSection from "../components/product/ReviewsSection.jsx";
+import PurchasePanel from "../components/product/PurchasePanel.jsx";
 
 const DetailsSkeleton = () => (
   <div
@@ -180,6 +181,7 @@ const ProductDetailsPage = () => {
           <div className="mt-5 text-sm">
             <StockStatus stock={stock} />
           </div>
+          <PurchasePanel key={product._id} product={product} />
 
           <section className="mt-8" aria-labelledby="description-heading">
             <h2 id="description-heading" className="text-lg font-semibold">
