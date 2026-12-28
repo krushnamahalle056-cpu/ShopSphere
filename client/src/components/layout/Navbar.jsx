@@ -84,6 +84,12 @@ const Navbar = () => {
           {!loading &&
             (user ? (
               <>
+                <NavLink
+                  to="/orders"
+                  className={(state) => `${linkClass(state)} hidden sm:inline`}
+                >
+                  Orders
+                </NavLink>
                 <NavLink to="/account" className={linkClass}>
                   <span className="flex items-center gap-1.5 px-1">
                     <User

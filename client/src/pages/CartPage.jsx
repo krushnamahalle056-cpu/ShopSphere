@@ -8,6 +8,7 @@ import Spinner from "../components/ui/Spinner.jsx";
 import ErrorState from "../components/ui/ErrorState.jsx";
 import EmptyState from "../components/ui/EmptyState.jsx";
 import Alert from "../components/ui/Alert.jsx";
+import Button from "../components/ui/Button.jsx";
 
 const SummaryRow = ({ label, value, className = "" }) => (
   <div className={`flex justify-between py-2 text-sm ${className}`}>
@@ -119,6 +120,24 @@ const CartPage = () => {
               Delivery charges and coupons are applied at checkout.
             </p>
           </div>
+
+          {hasUnavailable ? (
+            <>
+              <Button size="lg" className="mt-4 w-full" disabled>
+                Proceed to checkout
+              </Button>
+              <p className="mt-2 text-center text-xs text-red-600">
+                Remove or fix the unavailable items to continue.
+              </p>
+            </>
+          ) : (
+            <Link
+              to="/checkout"
+              className="mt-4 block rounded-lg bg-brand-600 px-6 py-3 text-center font-semibold text-white transition-colors hover:bg-brand-700"
+            >
+              Proceed to checkout
+            </Link>
+          )}
 
           <Link
             to="/products"
