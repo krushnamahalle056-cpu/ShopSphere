@@ -1,5 +1,6 @@
 import { Routes, Route } from "react-router-dom";
 import CustomerLayout from "./layouts/CustomerLayout.jsx";
+import AdminLayout from "./layouts/AdminLayout.jsx";
 import GuestRoute from "./components/auth/GuestRoute.jsx";
 import ProtectedRoute from "./components/auth/ProtectedRoute.jsx";
 import HomePage from "./pages/HomePage.jsx";
@@ -17,9 +18,14 @@ import OrdersPage from "./pages/OrdersPage.jsx";
 import OrderDetailPage from "./pages/OrderDetailPage.jsx";
 import AccountPage from "./pages/AccountPage.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
+import AdminDashboardPage from "./pages/admin/AdminDashboardPage.jsx";
+import AdminOrdersPage from "./pages/admin/AdminOrdersPage.jsx";
+import AdminOrderDetailPage from "./pages/admin/AdminOrderDetailPage.jsx";
+import AdminCustomersPage from "./pages/admin/AdminCustomersPage.jsx";
 
 const App = () => (
   <Routes>
+    {/* Customer site */}
     <Route element={<CustomerLayout />}>
       <Route index element={<HomePage />} />
       <Route path="products" element={<ProductsPage />} />
@@ -48,6 +54,16 @@ const App = () => (
       </Route>
 
       <Route path="*" element={<NotFoundPage />} />
+    </Route>
+
+    {/* Admin dashboard: its own layout, and only for admins */}
+    <Route element={<ProtectedRoute roles={["admin"]} />}>
+      <Route path="admin" element={<AdminLayout />}>
+        <Route index element={<AdminDashboardPage />} />
+        <Route path="orders" element={<AdminOrdersPage />} />
+        <Route path="orders/:id" element={<AdminOrderDetailPage />} />
+        <Route path="customers" element={<AdminCustomersPage />} />
+      </Route>
     </Route>
   </Routes>
 );

@@ -84,6 +84,16 @@ const Navbar = () => {
           {!loading &&
             (user ? (
               <>
+                {user.role === "admin" && (
+                  <NavLink
+                    to="/admin"
+                    className={(state) =>
+                      `${linkClass(state)} hidden sm:inline`
+                    }
+                  >
+                    Admin
+                  </NavLink>
+                )}
                 <NavLink
                   to="/orders"
                   className={(state) => `${linkClass(state)} hidden sm:inline`}

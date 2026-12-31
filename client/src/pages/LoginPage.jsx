@@ -13,7 +13,7 @@ const LoginPage = () => {
   const location = useLocation();
 
   // Send the user back to the page they wanted before being asked to log in
-  const redirectTo = location.state?.from?.pathname || "/";
+
   const successMessage = location.state?.message;
 
   const [form, setForm] = useState({ email: "", password: "" });
@@ -43,8 +43,13 @@ const LoginPage = () => {
 
     setSubmitting(true);
     try {
-      await login({ email: form.email.trim(), password: form.password });
-      navigate(redirectTo, { replace: true });
+      const loggedInUser = await login({
+        email: form.email.trim(),
+        password: form.password,
+      });
+      // Admins go to their dashboard, unless they were sent here from another page
+      const fallback = loggedInUser.role === "admin" ? "/admin" : "/";
+      navigate(location.state?.from?.pathname || fallback, { replace: true });
     } catch (err) {
       setFormError(err.message);
     } finally {
