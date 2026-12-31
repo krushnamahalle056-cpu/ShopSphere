@@ -192,14 +192,14 @@ export const getMyOrder = async (userId, orderId) => {
   return order;
 };
 
-export const cancelOrder = async (userId, orderId, reason) => {
+// Cancels an order: puts the stock and the coupon use back, and records why.
+// `filter` picks the order. For a customer it also holds their user id, so they can cancel only their own.
+const cancelWithRestore = async (filter, { reason, note }) => {
   const session = await mongoose.startSession();
   let order;
   try {
     await session.withTransaction(async () => {
-      order = await Order.findOne({ _id: orderId, user: userId }).session(
-        session,
-      );
+      order = await Order.findOne(filter).session(session);
       if (!order) throw new ApiError(404, "Order not found");
 
       if (order.status === "cancelled")
@@ -231,12 +231,7 @@ export const cancelOrder = async (userId, orderId, reason) => {
       order.status = "cancelled";
       order.cancelledAt = new Date();
       order.cancelReason = reason || undefined;
-      order.statusHistory.push({
-        status: "cancelled",
-        note: reason
-          ? `Cancelled by customer: ${reason}`
-          : "Cancelled by customer",
-      });
+      order.statusHistory.push({ status: "cancelled", note });
       await order.save({ session });
     });
   } finally {
@@ -245,3 +240,23 @@ export const cancelOrder = async (userId, orderId, reason) => {
 
   return order;
 };
+
+export const cancelOrder = (userId, orderId, reason) =>
+  cancelWithRestore(
+    { _id: orderId, user: userId },
+    {
+      reason,
+      note: reason
+        ? `Cancelled by customer: ${reason}`
+        : "Cancelled by customer",
+    },
+  );
+
+export const adminCancelOrder = (orderId, reason) =>
+  cancelWithRestore(
+    { _id: orderId },
+    {
+      reason,
+      note: reason ? `Cancelled by admin: ${reason}` : "Cancelled by admin",
+    },
+  );

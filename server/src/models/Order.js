@@ -11,6 +11,16 @@ export const ORDER_STATUSES = [
 // A customer can cancel only until the order is shipped
 export const CANCELLABLE_STATUSES = ["pending", "confirmed", "processing"];
 
+// Which status an order can move to next (used by the admin)
+export const STATUS_TRANSITIONS = {
+  pending: ["confirmed", "cancelled"],
+  confirmed: ["processing", "cancelled"],
+  processing: ["shipped", "cancelled"],
+  shipped: ["delivered"],
+  delivered: [],
+  cancelled: [],
+};
+
 // Copy of the product at the time of the order. It never changes later.
 const orderItemSchema = new mongoose.Schema(
   {
@@ -100,6 +110,9 @@ orderSchema.virtual("canCancel").get(function () {
   return CANCELLABLE_STATUSES.includes(this.status);
 });
 
+orderSchema.virtual("nextStatuses").get(function () {
+  return STATUS_TRANSITIONS[this.status] ?? [];
+});
 orderSchema.set("toJSON", {
   virtuals: true,
   transform: (doc, ret) => {
