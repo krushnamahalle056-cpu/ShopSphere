@@ -122,7 +122,13 @@ const AdminDashboardPage = () => {
         <p className="flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
           <TriangleAlert className="h-4 w-4 shrink-0" aria-hidden="true" />
           {lowStockCount} product{lowStockCount > 1 ? "s are" : " is"} running
-          low on stock. Restock them soon.
+          low on stock.
+          <Link
+            to="/admin/inventory?stock=low"
+            className="ml-auto font-semibold underline"
+          >
+            Review stock
+          </Link>
         </p>
       )}
 

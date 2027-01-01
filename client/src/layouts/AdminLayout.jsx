@@ -7,13 +7,16 @@ import {
   useNavigate,
 } from "react-router-dom";
 import {
+  FolderTree,
   LayoutDashboard,
   LogOut,
   Menu,
   Package,
   Shield,
+  ShoppingBag,
   Store,
   Users,
+  Warehouse,
   X,
 } from "lucide-react";
 import useAuth from "../hooks/useAuth.js";
@@ -21,6 +24,9 @@ import useAuth from "../hooks/useAuth.js";
 const NAV_ITEMS = [
   { to: "/admin", label: "Dashboard", icon: LayoutDashboard, end: true },
   { to: "/admin/orders", label: "Orders", icon: Package },
+  { to: "/admin/products", label: "Products", icon: ShoppingBag },
+  { to: "/admin/inventory", label: "Inventory", icon: Warehouse },
+  { to: "/admin/categories", label: "Categories", icon: FolderTree },
   { to: "/admin/customers", label: "Customers", icon: Users },
 ];
 
