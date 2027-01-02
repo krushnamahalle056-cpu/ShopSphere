@@ -1,5 +1,9 @@
 import asyncHandler from "../utils/asyncHandler.js";
 import * as orderService from "../services/orderService.js";
+import {
+  sendOrderConfirmationEmail,
+  sendOrderCancelledEmail,
+} from "../services/emailService.js";
 
 export const previewOrder = asyncHandler(async (req, res) => {
   const preview = await orderService.previewCheckout(
@@ -16,6 +20,11 @@ export const placeOrder = asyncHandler(async (req, res) => {
     paymentMethod,
     couponCode,
   });
+
+  // Cash on delivery orders are confirmed at once. Online orders get their email after the payment.
+  // The email is sent in the background: we do not wait for it.
+  if (order.paymentMethod === "cod") sendOrderConfirmationEmail(order._id);
+
   res
     .status(201)
     .json({
@@ -44,6 +53,7 @@ export const cancelOrder = asyncHandler(async (req, res) => {
     req.params.id,
     req.body?.reason,
   );
+  sendOrderCancelledEmail(order._id);
   res
     .status(200)
     .json({ success: true, message: "Order cancelled", data: { order } });

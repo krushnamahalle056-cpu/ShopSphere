@@ -1,5 +1,9 @@
 import asyncHandler from "../utils/asyncHandler.js";
 import * as dashboardService from "../services/dashboardService.js";
+import {
+  sendOrderStatusEmail,
+  sendOrderCancelledEmail,
+} from "../services/emailService.js";
 import * as adminService from "../services/adminService.js";
 
 export const getDashboard = asyncHandler(async (req, res) => {
@@ -26,6 +30,12 @@ export const updateOrderStatus = asyncHandler(async (req, res) => {
     req.body.status,
     req.body.note,
   );
+
+  // Tell the customer about the big steps (in the background)
+  if (order.status === "cancelled") sendOrderCancelledEmail(order._id);
+  else if (["shipped", "delivered"].includes(order.status))
+    sendOrderStatusEmail(order._id);
+
   res
     .status(200)
     .json({ success: true, message: "Order status updated", data: { order } });
