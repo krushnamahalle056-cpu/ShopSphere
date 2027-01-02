@@ -24,3 +24,20 @@ export const setCustomerActive = (customerId, isActive) =>
   api
     .patch(`/admin/customers/${customerId}/status`, { isActive })
     .then((res) => res.data);
+
+/* Coupons */
+export const fetchAdminCoupons = () =>
+  api.get("/admin/coupons").then((res) => res.data);
+
+export const createAdminCoupon = (payload) =>
+  api.post("/admin/coupons", payload).then((res) => res.data);
+
+export const updateAdminCoupon = (couponId, payload) =>
+  api.patch(`/admin/coupons/${couponId}`, payload).then((res) => res.data);
+
+export const deleteAdminCoupon = (couponId) =>
+  api.delete(`/admin/coupons/${couponId}`).then((res) => res.data);
+
+/* Reviews */
+export const fetchAdminReviews = (params) =>
+  api.get("/admin/reviews", { params }).then((res) => res.data);

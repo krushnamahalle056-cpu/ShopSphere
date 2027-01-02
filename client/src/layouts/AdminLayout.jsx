@@ -11,10 +11,12 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  MessageSquare,
   Package,
   Shield,
   ShoppingBag,
   Store,
+  Ticket,
   Users,
   Warehouse,
   X,
@@ -28,6 +30,8 @@ const NAV_ITEMS = [
   { to: "/admin/inventory", label: "Inventory", icon: Warehouse },
   { to: "/admin/categories", label: "Categories", icon: FolderTree },
   { to: "/admin/customers", label: "Customers", icon: Users },
+  { to: "/admin/coupons", label: "Coupons", icon: Ticket },
+  { to: "/admin/reviews", label: "Reviews", icon: MessageSquare },
 ];
 
 const navLinkClass = ({ isActive }) =>

@@ -26,6 +26,8 @@ import AdminProductsPage from "./pages/admin/AdminProductsPage.jsx";
 import AdminProductFormPage from "./pages/admin/AdminProductFormPage.jsx";
 import AdminInventoryPage from "./pages/admin/AdminInventoryPage.jsx";
 import AdminCategoriesPage from "./pages/admin/AdminCategoriesPage.jsx";
+import AdminCouponsPage from "./pages/admin/AdminCouponsPage.jsx";
+import AdminReviewsPage from "./pages/admin/AdminReviewsPage.jsx";
 
 const App = () => (
   <Routes>
@@ -72,6 +74,8 @@ const App = () => (
         <Route path="inventory" element={<AdminInventoryPage />} />
         <Route path="categories" element={<AdminCategoriesPage />} />
         <Route path="customers" element={<AdminCustomersPage />} />
+        <Route path="coupons" element={<AdminCouponsPage />} />
+        <Route path="reviews" element={<AdminReviewsPage />} />
       </Route>
     </Route>
   </Routes>
